@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.larkspan.erp.billing.InvoiceMapper">
+
+  <!-- Posting is the stored procedure's job (erp-db); billing only calls it.
+       Posting an order twice returns the invoice it already has. -->
+  <update id="postInvoice" parameterType="com.larkspan.erp.billing.PostInvoice" statementType="CALLABLE">
+    {call erp.usp_PostInvoice(
+        #{orderNumber, mode=IN, jdbcType=VARCHAR},
+        #{invoiceNo, mode=OUT, jdbcType=INTEGER}
+    )}
+  </update>
+
+  <select id="openInvoices" parameterType="int" resultType="com.larkspan.erp.billing.OpenInvoice">
+    SELECT i.InvoiceNo     AS invoiceNo,
+           i.CustomerNo    AS customerNo,
+           c.Name          AS customerName,
+           c.BillingEmail  AS billingEmail,
+           i.DueDate       AS dueDate,
+           i.Balance       AS balance
+      FROM erp.Invoice AS i
+      JOIN erp.Customer AS c ON c.CustomerNo = i.CustomerNo
+     WHERE i.Balance &gt; 0
+       AND i.DueDate &lt; DATEADD(day, -#{olderThanDays}, CAST(SYSUTCDATETIME() AS date))
+     ORDER BY i.DueDate
+  </select>
+</mapper>

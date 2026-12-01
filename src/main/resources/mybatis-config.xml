@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE configuration PUBLIC "-//mybatis.org//DTD Config 3.0//EN" "http://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+  <settings>
+    <setting name="mapUnderscoreToCamelCase" value="false"/>
+    <setting name="jdbcTypeForNull" value="NULL"/>
+  </settings>
+  <environments default="wildfly">
+    <environment id="wildfly">
+      <!-- The container commits: the MDB's transaction covers the procedure call and the reply. -->
+      <transactionManager type="MANAGED">
+        <property name="closeConnection" value="false"/>
+      </transactionManager>
+      <dataSource type="JNDI">
+        <property name="data_source" value="java:jboss/datasources/ErpDS"/>
+      </dataSource>
+    </environment>
+  </environments>
+  <mappers>
+    <mapper resource="com/larkspan/erp/billing/InvoiceMapper.xml"/>
+  </mappers>
+</configuration>
