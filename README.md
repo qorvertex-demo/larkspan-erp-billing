@@ -31,3 +31,9 @@ mapper. The mapper itself needs SQL Server and was not run for the demo.
 ## License
 
 MIT
+
+## Build and deploy
+
+`Jenkinsfile`: Jenkins builds `target/erp-billing.war` and runs `erp-ops`'s
+`playbooks/erp-billing.yml` against production, onto the same WildFly hosts as
+erp-order-service. Never run.
